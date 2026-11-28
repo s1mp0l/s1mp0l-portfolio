@@ -1,6 +1,5 @@
-# DOMAIN="example.com, www.example.com" -> automatic HTTPS (Let's Encrypt).
-# DOMAIN unset -> plain HTTP on :80 (e.g. behind an existing reverse proxy).
-{$DOMAIN::80} {
+# Plain HTTP; HTTPS and the domain are handled by Cloudflare Tunnel in front of it.
+:80 {
 	root * /srv
 	encode zstd gzip
 	try_files {path} /index.html

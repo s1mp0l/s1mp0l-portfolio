@@ -18,4 +18,4 @@ npm run dev
 npm run build
 ```
 
-Deployment (own server with Docker + Caddy, or Vercel): see [DEPLOY.md](DEPLOY.md).
+Deployment (Hetzner + Cloudflare Tunnel, or Vercel): see [DEPLOY.md](DEPLOY.md).
