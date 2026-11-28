@@ -1,4 +1,4 @@
-import { categories, projects, GITHUB, CONTACTS } from '../data/projects'
+import { categories, projects, CONTACTS, repoUrl, type Project } from '../data/projects'
 
 export type FsNode =
   | { type: 'dir'; children: Record<string, FsNode> }
@@ -27,22 +27,26 @@ WebGL · Three.js · Unity · WebRTC · Docker · AI agents / MCP
 const contacts = CONTACTS.map((c) => `${c.label.padEnd(9)}${c.url}`).join('\n') + `
 `
 
+function readme(p: Project) {
+  const lines = [`# ${p.name}`, '', p.description, '']
+  if (p.highlights) lines.push(`## Highlights`, p.highlights, '')
+  lines.push(`Stack: ${p.tags.join(', ')}`)
+  if (p.status) lines.push(`Status: ${p.status}`)
+  if (p.demo) lines.push(`Demo: ${p.demo}`)
+  lines.push('', '## Repositories', ...p.repos.map((r) => `- ${repoUrl(r)}`))
+  return lines.join('\n') + '\n'
+}
+
 function projectDirs() {
   const out: Record<string, FsNode> = {}
   for (const c of categories) {
     if (c.id === 'all') continue
     const children: Record<string, FsNode> = {}
     for (const p of projects.filter((p) => p.category === c.id)) {
-      children[p.repo] = {
-        type: 'dir',
-        children: {
-          'README.md': {
-            type: 'file',
-            content: `# ${p.name}\n\n${p.description}\n\nTags: ${p.tags.join(', ')}\nRepo: ${GITHUB}/${p.repo}\n`,
-          },
-          'github.url': { type: 'link', url: `${GITHUB}/${p.repo}` },
-        },
-      }
+      const files: Record<string, FsNode> = { 'README.md': { type: 'file', content: readme(p) } }
+      if (p.demo) files['demo.url'] = { type: 'link', url: p.demo }
+      for (const r of p.repos) files[`${r}.url`] = { type: 'link', url: repoUrl(r) }
+      children[p.id] = { type: 'dir', children: files }
     }
     out[c.id] = { type: 'dir', children }
   }

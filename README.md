@@ -17,3 +17,5 @@ npm install
 npm run dev
 npm run build
 ```
+
+Deployed on Cloudflare Pages at portfolio.s1mp0l.net — see [DEPLOY.md](DEPLOY.md).
