@@ -1,8 +1,9 @@
 # Served behind Cloudflare Tunnel: plain HTTP on localhost only, TLS is terminated by Cloudflare.
-# Tunnel public hostname (portfolio.s1mp0l.net) -> http://localhost:8080
+# Tunnel public hostname portfolio.s1mp0l.net -> http://localhost:8080
 services:
   portfolio:
-    image: ghcr.io/s1mp0l/s1mp0l-portfolio:latest
+    build: ..
+    image: s1mp0l-portfolio:latest
     container_name: portfolio
     restart: unless-stopped
     ports:

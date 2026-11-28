@@ -1,58 +1,66 @@
-# Deploy (Hetzner + Cloudflare Tunnel)
+# Deploy (Hetzner + Cloudflare Tunnel) — portfolio.s1mp0l.net
 
 ```
-push to main ─► GitHub Actions ─► ghcr.io/s1mp0l/s1mp0l-portfolio ─► SSH to server ─► docker compose up
-browser ─► Cloudflare (TLS) ─► Tunnel ─► cloudflared on server ─► http://localhost:8080 (Caddy, static site)
+push to main ─► CI (lint + build) ─► deploy job ─► ssh (forced command) ─► git pull + deploy/deploy.sh
+browser ─► Cloudflare (TLS) ─► Tunnel ─► cloudflared ─► http://localhost:8080 (Caddy container, static site)
 ```
 
-The site is a small Caddy image (`Dockerfile`) serving the static Vite build on plain HTTP.
-It listens on `127.0.0.1:8080` only; HTTPS and the domain are handled by the existing Cloudflare Tunnel
-(the same one that serves `dumbot.s1mp0l.net`). No ports need to be opened.
+Same scheme as dumbot: the server keeps a clone of this repo, the SSH key used by GitHub Actions is
+restricted to one forced command, and the image is built on the server (no registry needed).
+The container listens on `127.0.0.1:8080` only; HTTPS is handled by the existing Cloudflare Tunnel.
+
+## What the workflow does (`.github/workflows/deploy.yml`)
+- **Auto deploy**: on push to `main`, after the `ci` job (oxlint + build) is green.
+- **Manual**: Actions → deploy → Run workflow.
+- **Queue**: deploys run one at a time, a new one waits for the previous.
+- **Environment `production`**: add Required reviewers there to approve each deploy manually.
+- If `DEPLOY_HOST` is not configured the deploy job is skipped with a warning.
 
 ## 1. Server (once)
-Docker is already there. Create a deploy user and a key for GitHub Actions:
 ```bash
-sudo adduser --disabled-password --gecos "" deploy
-sudo usermod -aG docker deploy
-sudo mkdir -p /opt/portfolio && sudo chown deploy: /opt/portfolio
-ssh-keygen -t ed25519 -f portfolio_deploy -N "" -C portfolio-deploy
-sudo -u deploy mkdir -p /home/deploy/.ssh
-cat portfolio_deploy.pub | sudo -u deploy tee -a /home/deploy/.ssh/authorized_keys
+sudo git clone https://github.com/s1mp0l/s1mp0l-portfolio.git /opt/s1mp0l-portfolio   # public repo, pull needs no key
+sudo chown -R <deploy-user>: /opt/s1mp0l-portfolio
+cd /opt/s1mp0l-portfolio && deploy/deploy.sh      # first run, then: curl -I localhost:8080
 ```
+The deploy user must be in the `docker` group. Port taken? Put `HTTP_PORT=8081` into `deploy/.env`.
 
-## 2. GitHub → repo Settings → Secrets and variables → Actions
-- Secret `DEPLOY_SSH_KEY` — contents of the private key `portfolio_deploy`
-- Variable `DEPLOY_HOST` — server IP
-- Variable `DEPLOY_USER` — `deploy`
+## 2. SSH key (a separate one, NOT the dumbot key)
+The dumbot key is bound to `command="... dumbot ... deploy.sh"`, so with it sshd would always run the
+dumbot deploy. Use a second key with its own forced command:
+```bash
+ssh-keygen -t ed25519 -N '' -C portfolio-deploy -f portfolio-deploy
+```
+Append to `~/.ssh/authorized_keys` of the deploy user (one line):
+```
+restrict,command="cd /opt/s1mp0l-portfolio && git pull --ff-only && deploy/deploy.sh" ssh-ed25519 AAAA… portfolio-deploy
+```
+Even if the private key leaks, it can only trigger this deploy.
 
-Push to `main` (or Actions → Build & deploy → Run workflow). Check on the server: `curl -I localhost:8080`.
+GitHub → this repo → Settings → Environments → `production` → secrets:
+- `DEPLOY_SSH_KEY` — contents of the private file `portfolio-deploy`
+- `DEPLOY_HOST`, `DEPLOY_USER`, and `DEPLOY_PORT` if not 22 — same values as in dumbot
+- `DEPLOY_KNOWN_HOSTS` — same value as in dumbot (`ssh-keyscan -p <port> <host>` from a trusted machine)
+- only if SSH goes through Cloudflare Access: `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` (service token);
+  the workflow then installs cloudflared and connects via `cloudflared access ssh`
 
-## 3. Cloudflare Tunnel — add public hostname portfolio.s1mp0l.net
-**Tunnel managed in the dashboard** (Zero Trust → Networks → Tunnels → your tunnel → Public Hostname → Add):
-- Subdomain `portfolio`, domain `s1mp0l.net` → Service `HTTP`, URL `localhost:8080`
+Delete the local private key afterwards.
 
-DNS records are created automatically. If `portfolio.s1mp0l.net` already has an A/CNAME record, delete it first.
+## 3. Cloudflare Tunnel — public hostname portfolio.s1mp0l.net
+**Dashboard-managed tunnel**: Zero Trust → Networks → Tunnels → your tunnel → Public Hostname → Add:
+subdomain `portfolio`, domain `s1mp0l.net`, service `HTTP`, URL `localhost:8080`. DNS is created automatically.
 
-**Tunnel managed by a local `config.yml`** — add the rules above the catch-all and restart cloudflared:
+**Local `config.yml`**: add above the catch-all and restart cloudflared:
 ```yaml
-ingress:
-  - hostname: dumbot.s1mp0l.net
-    service: ...            # existing
   - hostname: portfolio.s1mp0l.net
     service: http://localhost:8080
-  - service: http_status:404
 ```
 then `cloudflared tunnel route dns <tunnel> portfolio.s1mp0l.net`.
 
-**cloudflared runs in Docker (not host network)?** `localhost` there is the cloudflared container itself.
-Either use `http://portfolio:80` and put both containers on one docker network
-(`docker network connect <cloudflared-network> portfolio`), or `http://host.docker.internal:8080`
-with `extra_hosts: ["host.docker.internal:host-gateway"]` on cloudflared.
+**cloudflared in Docker (not host network)?** `localhost` is the cloudflared container itself. Use
+`http://portfolio:80` and `docker network connect <cloudflared-network> portfolio`, or
+`http://host.docker.internal:8080` with `extra_hosts: ["host.docker.internal:host-gateway"]` on cloudflared.
 
 ## Local check
 ```bash
 docker build -t portfolio . && docker run --rm -p 8080:80 portfolio   # http://localhost:8080
 ```
-
-## Alternative — Vercel
-Import the repo at vercel.com/new (Vite is auto-detected), then add `portfolio.s1mp0l.net` in Project → Settings → Domains.
