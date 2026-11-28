@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useOS } from '../context'
 import { getNode, pretty, resolve, HOST, USER, HOME } from '../fs'
-import { projects, GITHUB, CONTACTS } from '../../data/projects'
+import { projects, CONTACTS, repoUrl } from '../../data/projects'
 
 type Line = { id: number; node: ReactNode }
 
@@ -56,7 +56,7 @@ export function Terminal({ winId }: { winId: number }) {
   neofetch           system info
   ls [path]          list directory        cd <path>     change directory
   cat <file>         print file            pwd           print working dir
-  projects           list all projects     open <repo>   open repo on GitHub
+  projects           list all projects     open <id>     open demo / GitHub
   contacts           how to reach me
   nautilus [path]    open Files            gnome-text-editor <file>
   whoami, uname -a, date, echo, history, clear, exit
@@ -125,19 +125,19 @@ Try also: sudo, apt install, cowsay`}</pre>,
       }
       case 'projects':
         return print(
-          <pre>{projects.map((p) => `${p.repo.padEnd(28)} ${p.description}`).join('\n')}</pre>,
-          <span className="dim">open &lt;repo&gt; to view on GitHub</span>,
+          <pre>{projects.map((p) => `${p.id.padEnd(20)} ${p.demo ? "▶" : " "} ${p.name}`).join("\n")}</pre>,
+          <span className="dim">open &lt;id&gt; — ▶ opens live demo, otherwise GitHub. More in ~/projects</span>,
         )
       case 'open':
       case 'xdg-open': {
-        const p = projects.find((p) => p.repo.toLowerCase() === arg.toLowerCase())
-        if (p) { window.open(`${GITHUB}/${p.repo}`, '_blank'); return print(`Opening ${GITHUB}/${p.repo} ...`) }
+        const p = projects.find((p) => p.id === arg.toLowerCase() || p.repos.some((r) => r.toLowerCase() === arg.toLowerCase()))
+        if (p) { const url = p.demo ?? repoUrl(p.repos[0]); window.open(url, "_blank"); return print(`Opening ${url} ...`) }
         const path = resolve(dir, arg)
         const n = path && getNode(path)
         if (n?.type === 'dir') return os.open('files', { path: path! })
         if (n?.type === 'file') return os.open('editor', { path: path! })
         if (n?.type === 'link') { window.open(n.url, '_blank'); return }
-        return print(`${cmd}: ${arg || '<repo>'}: not found. Try \`projects\`.`)
+        return print(`${cmd}: ${arg || '<id>'}: not found. Try \`projects\`.`)
       }
       case 'nautilus': {
         const p = resolve(dir, arg)
@@ -221,7 +221,7 @@ Try also: sudo, apt install, cowsay`}</pre>,
     const last = parts[parts.length - 1]
     let options: string[]
     if (parts.length === 1) options = COMMANDS.filter((c) => c.startsWith(last))
-    else if (parts[0] === 'open') options = projects.map((p) => p.repo).filter((r) => r.startsWith(last))
+    else if (parts[0] === 'open') options = projects.map((p) => p.id).filter((r) => r.startsWith(last))
     else {
       const slash = last.lastIndexOf('/')
       const base = slash >= 0 ? last.slice(0, slash + 1) : ''

@@ -1,12 +1,19 @@
 export type Category = 'games' | 'web' | 'systems' | 'ai' | 'bots'
 
 export interface Project {
+  /** Folder name in the virtual FS and argument for `open <id>` */
+  id: string
   name: string
-  repo: string
+  /** GitHub repos of the project (frontend/backend etc. are grouped together) */
+  repos: string[]
   description: string
   tags: string[]
   category: Category
-  featured?: boolean
+  status?: 'active' | 'prototype' | 'archived'
+  demo?: string
+  highlights?: string
+  /** false until the repo has been reviewed and cleaned up */
+  reviewed?: boolean
 }
 
 export const GITHUB = 'https://github.com/s1mp0l'
@@ -27,28 +34,48 @@ export const categories: { id: Category | 'all'; label: string }[] = [
   { id: 'bots', label: 'Bots & Tools' },
 ]
 
-// Draft list built from the GitHub profile. Descriptions will be refined
-// once each repo is reviewed and cleaned up.
 export const projects: Project[] = [
-  { name: 'dumbot', repo: 'dumbot-mono', description: 'Self-hosted system that runs AI coding sessions in Docker containers, driven from a web admin or Telegram.', tags: ['TypeScript', 'Docker', 'MCP', 'AI agents'], category: 'ai', featured: true },
-  { name: 'Olympus Royale', repo: 'olympus-royale', description: 'Multiplayer battle-royale game prototype.', tags: ['TypeScript', 'Game dev'], category: 'games', featured: true },
-  { name: 'WebGL Renderer', repo: 'webgl-renderer', description: 'Hand-written rendering engine on raw WebGL.', tags: ['TypeScript', 'WebGL', 'GLSL'], category: 'games', featured: true },
-  { name: 's1mp0l-db', repo: 's1mp0l-db', description: 'A database written from scratch in Go to learn storage engines and DB internals.', tags: ['Go', 'Databases'], category: 'systems', featured: true },
-  { name: 'Cube Mind AI', repo: 'cube-mind-ai', description: 'AI agent that plays Minecraft 1.21.1.', tags: ['Java', 'Minecraft', 'AI agents'], category: 'ai', featured: true },
-  { name: 'Petscapes', repo: 'petscapes', description: 'Pet game as a Telegram Mini App.', tags: ['Vue', 'Telegram Mini App'], category: 'games', featured: true },
-  { name: 'Monkey School (Three.js)', repo: 'monkey-school-three', description: 'Browser 3D game built with Three.js.', tags: ['TypeScript', 'Three.js'], category: 'games' },
-  { name: 'Monkey School (Unity)', repo: 'monkey-school-unity', description: 'Unity version of Monkey School.', tags: ['C#', 'Unity'], category: 'games' },
-  { name: 'Valhail', repo: 'Valhail-Unity', description: 'Unity game project.', tags: ['C#', 'Unity'], category: 'games' },
-  { name: 'Games Factory', repo: 'games-factory', description: 'Sandbox for prototyping and investigating game ideas.', tags: ['TypeScript', 'Prototyping'], category: 'games' },
-  { name: 'Durak', repo: 'durak-mono', description: 'Online version of the classic card game Durak.', tags: ['TypeScript', 'Monorepo', 'Realtime'], category: 'games' },
-  { name: 'Monkey Doodle ML', repo: 'monkey-doodle-ml', description: 'Small CV model that classifies pixel-grid doodles, including filtering unacceptable ones.', tags: ['Python', 'Computer vision'], category: 'ai' },
-  { name: 'Dentiko', repo: 'dentiko-mono', description: 'Product monorepo for a dental clinic platform.', tags: ['TypeScript', 'Monorepo'], category: 'web' },
-  { name: 'Booble Meet', repo: 'booble-meet', description: 'Web app for video meetings over WebRTC, with a Node.js notifier backend.', tags: ['TypeScript', 'WebRTC', 'Node.js'], category: 'web' },
-  { name: 'Funsclub Analysis', repo: 'funsclub-analysis', description: 'Service that collects football statistics and analyses matches.', tags: ['TypeScript', 'Data'], category: 'web' },
-  { name: 'Schools.by', repo: 'schools-by', description: 'Mobile app for schools with a Java backend.', tags: ['TypeScript', 'Mobile', 'Java'], category: 'web' },
-  { name: 'Crazy Chess', repo: 'crazychess-nextjs', description: 'Chess with a twist, built on Next.js.', tags: ['TypeScript', 'Next.js'], category: 'games' },
-  { name: 'Colorlist', repo: 'colorlist-chrome-extension', description: 'Chrome extension that extracts every color used on a page and lets you edit them.', tags: ['JavaScript', 'Chrome extension'], category: 'bots' },
-  { name: 'Crypto Calculator', repo: 'crypto-calculator', description: 'Encryptors and decryptors for classic ciphers.', tags: ['TypeScript', 'Cryptography'], category: 'bots' },
-  { name: 'Durak Online Bot', repo: 'durak-online-bot', description: 'Telegram bot for Durak Online.', tags: ['JavaScript', 'Telegram'], category: 'bots' },
-  { name: 'Go / C playgrounds', repo: 'go-playground', description: 'Experiments with Go and C, low-level fundamentals.', tags: ['Go', 'C'], category: 'systems' },
+  // ---- reviewed ----
+  {
+    id: 'olympus-royale', name: 'Olympus Royale', repos: ['olympus-royale'], category: 'games', status: 'prototype', reviewed: true,
+    description: 'Browser 1v1 real-time card battler set in Greek mythology — play against a bot or a live opponent, with profile, gold, unlockable cards and a deck editor.',
+    tags: ['TypeScript', 'three.js', 'React', 'Fastify', 'WebSocket'],
+    demo: 'https://olympus-royale-brown.vercel.app',
+    highlights: 'Pure deterministic simulation shared by client, bot and a 20 Hz authoritative server — lockstep netplay where only commands cross the wire.',
+  },
+  {
+    id: 'monkey-school', name: 'Monkey School', repos: ['monkey-school-three', 'monkey-school-unity', 'monkey-doodle-ml'], category: 'games', status: 'prototype', reviewed: true,
+    description: 'Physics comedy game about a monkey wrecking a school: a three.js + Rapier web prototype, a Unity 6 version with a living campus, and a custom doodle classifier.',
+    tags: ['TypeScript', 'three.js', 'Rapier', 'Unity', 'C#', 'PyTorch', 'ONNX'],
+    demo: 'https://monkey-school-three.vercel.app',
+    highlights: 'NPCs living on a daily schedule plus an on-device doodle classifier trained in PyTorch and shipped to Unity via ONNX.',
+  },
+  {
+    id: 'games-factory', name: 'Games Factory', repos: ['games-factory'], category: 'games', status: 'active', reviewed: true,
+    description: 'Prototyping lab for indie game ideas: a validation pipeline (hypothesis → market check → GDD → prototype → verdict) and five playable prototypes.',
+    tags: ['TypeScript', 'three.js', 'Unity', 'Game design'],
+    highlights: 'Treats game ideas like product hypotheses — every prototype ends with a written verdict.',
+  },
+
+  // ---- draft (to be reviewed) ----
+  { id: 'dumbot', name: 'dumbot', repos: ['dumbot-mono'], category: 'ai', description: 'Self-hosted system that runs AI coding sessions in Docker containers, driven from a web admin or Telegram.', tags: ['TypeScript', 'Docker', 'MCP', 'AI agents'] },
+  { id: 'webgl-renderer', name: 'WebGL Renderer', repos: ['webgl-renderer'], category: 'games', description: 'Hand-written rendering engine on raw WebGL.', tags: ['TypeScript', 'WebGL', 'GLSL'] },
+  { id: 's1mp0l-db', name: 's1mp0l-db', repos: ['s1mp0l-db'], category: 'systems', description: 'A database written from scratch in Go to learn storage engines and DB internals.', tags: ['Go', 'Databases'] },
+  { id: 'cube-mind-ai', name: 'Cube Mind AI', repos: ['cube-mind-ai'], category: 'ai', description: 'AI agent that plays Minecraft 1.21.1.', tags: ['Java', 'Minecraft', 'AI agents'] },
+  { id: 'petscapes', name: 'Petscapes', repos: ['petscapes'], category: 'games', description: 'Pet game as a Telegram Mini App.', tags: ['Vue', 'Telegram Mini App'] },
+  { id: 'valhail', name: 'Valhail', repos: ['Valhail-Unity'], category: 'games', description: 'Unity game project.', tags: ['C#', 'Unity'] },
+  { id: 'durak', name: 'Durak', repos: ['durak-mono', 'durak-online-bot'], category: 'games', description: 'Online version of the classic card game Durak with a Telegram bot.', tags: ['TypeScript', 'Realtime', 'Telegram'] },
+  { id: 'crazychess', name: 'Crazy Chess', repos: ['crazychess-nextjs'], category: 'games', description: 'Chess with a twist, built on Next.js.', tags: ['TypeScript', 'Next.js'] },
+  { id: 'dentiko', name: 'Dentiko', repos: ['dentiko-mono'], category: 'web', description: 'Product monorepo for a dental clinic platform.', tags: ['TypeScript', 'Monorepo'] },
+  { id: 'booble-meet', name: 'Booble Meet', repos: ['booble-meet', 'booble-meet-backend'], category: 'web', description: 'Web app for video meetings over WebRTC, with a Node.js notifier backend.', tags: ['TypeScript', 'WebRTC', 'Node.js'] },
+  { id: 'poizon-shop', name: 'Poizon Shop', repos: ['poizon-shop-next-admin', 'pozion-shop-next-backend'], category: 'web', description: 'E-commerce shop: admin panel and backend.', tags: ['JavaScript', 'Next.js', 'Node.js'] },
+  { id: 'glorysalesclub', name: 'Glory Sales Club', repos: ['glorysalesclub-storefront'], category: 'web', description: 'E-commerce storefront.', tags: ['TypeScript'] },
+  { id: 'funsclub-analysis', name: 'Funsclub Analysis', repos: ['funsclub-analysis'], category: 'web', description: 'Service that collects football statistics and analyses matches.', tags: ['TypeScript', 'Data'] },
+  { id: 'schools-by', name: 'Schools.by', repos: ['schools-by', 'schools-by-backend'], category: 'web', description: 'Mobile app for schools with a Java backend.', tags: ['TypeScript', 'Mobile', 'Java'] },
+  { id: 'bsu-library', name: 'BSU Library', repos: ['bsu-library-client', 'bsu-library-server'], category: 'web', description: 'University library app: client and server.', tags: ['TypeScript', 'Node.js'] },
+  { id: 'typewarrior', name: 'TypeWarrior', repos: ['TypeWarrior'], category: 'games', description: 'Typing game.', tags: ['HTML', 'JavaScript'] },
+  { id: 'colorlist', name: 'Colorlist', repos: ['colorlist-chrome-extension'], category: 'bots', description: 'Chrome extension that extracts every color used on a page and lets you edit them.', tags: ['JavaScript', 'Chrome extension'] },
+  { id: 'crypto-calculator', name: 'Crypto Calculator', repos: ['crypto-calculator'], category: 'bots', description: 'Encryptors and decryptors for classic ciphers.', tags: ['TypeScript', 'Cryptography'] },
 ]
+
+export const repoUrl = (repo: string) => `${GITHUB}/${repo}`
