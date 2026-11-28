@@ -95,7 +95,7 @@ export const projects: Project[] = [
     highlights: 'In-browser ML video effects with TensorFlow.js on top of peer-to-peer WebRTC calls.',
   },
   {
-    id: 'glorysalesclub', name: 'GlorySalesClub', repos: ['glorysalesclub-storefront', 'poizon-shop-next-admin', 'pozion-shop-next-backend'], category: 'web', status: 'archived', reviewed: true,
+    id: 'glorysalesclub', name: 'GlorySalesClub', repos: ['glorysalesclub-storefront', 'poizon-shop-next-admin', 'pozion-shop-next-backend'], category: 'web', reviewed: true,
     description: 'E-commerce for a Belarusian clothing store: Next.js storefront on a headless Medusa backend with an admin dashboard.',
     tags: ['TypeScript', 'Next.js', 'Medusa', 'Tailwind CSS', 'PostgreSQL'],
     demo: 'https://glorysalesclub-storefront.vercel.app',
