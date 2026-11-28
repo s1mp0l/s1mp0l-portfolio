@@ -1,0 +1,10 @@
+// Cloudflare Workers static assets: serves the Vite build from ./dist (no Worker code).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "s1mp0l-portfolio",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
