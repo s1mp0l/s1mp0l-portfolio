@@ -1,0 +1,18 @@
+services:
+  portfolio:
+    image: ghcr.io/s1mp0l/s1mp0l-portfolio:latest
+    restart: unless-stopped
+    environment:
+      # empty -> plain HTTP on :80
+      DOMAIN: ${DOMAIN:-:80}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

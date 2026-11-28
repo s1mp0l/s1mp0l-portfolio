@@ -1,0 +1,16 @@
+# DOMAIN="example.com, www.example.com" -> automatic HTTPS (Let's Encrypt).
+# DOMAIN unset -> plain HTTP on :80 (e.g. behind an existing reverse proxy).
+{$DOMAIN::80} {
+	root * /srv
+	encode zstd gzip
+	try_files {path} /index.html
+	file_server
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	header /index.html Cache-Control "no-cache"
+}
