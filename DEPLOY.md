@@ -27,25 +27,22 @@ cat portfolio_deploy.pub | sudo -u deploy tee -a /home/deploy/.ssh/authorized_ke
 
 Push to `main` (or Actions → Build & deploy → Run workflow). Check on the server: `curl -I localhost:8080`.
 
-## 3. Cloudflare Tunnel — add public hostnames
+## 3. Cloudflare Tunnel — add public hostname portfolio.s1mp0l.net
 **Tunnel managed in the dashboard** (Zero Trust → Networks → Tunnels → your tunnel → Public Hostname → Add):
-- `s1mp0l.net` → Service `HTTP`, URL `localhost:8080`
-- `www.s1mp0l.net` → same (or a Redirect Rule `www` → apex)
+- Subdomain `portfolio`, domain `s1mp0l.net` → Service `HTTP`, URL `localhost:8080`
 
-DNS records are created automatically. If `s1mp0l.net` already has an A/CNAME record, delete it first.
+DNS records are created automatically. If `portfolio.s1mp0l.net` already has an A/CNAME record, delete it first.
 
 **Tunnel managed by a local `config.yml`** — add the rules above the catch-all and restart cloudflared:
 ```yaml
 ingress:
   - hostname: dumbot.s1mp0l.net
     service: ...            # existing
-  - hostname: s1mp0l.net
-    service: http://localhost:8080
-  - hostname: www.s1mp0l.net
+  - hostname: portfolio.s1mp0l.net
     service: http://localhost:8080
   - service: http_status:404
 ```
-then `cloudflared tunnel route dns <tunnel> s1mp0l.net` (and `www.s1mp0l.net`).
+then `cloudflared tunnel route dns <tunnel> portfolio.s1mp0l.net`.
 
 **cloudflared runs in Docker (not host network)?** `localhost` there is the cloudflared container itself.
 Either use `http://portfolio:80` and put both containers on one docker network
@@ -58,4 +55,4 @@ docker build -t portfolio . && docker run --rm -p 8080:80 portfolio   # http://l
 ```
 
 ## Alternative — Vercel
-Import the repo at vercel.com/new (Vite is auto-detected), then add `s1mp0l.net` in Project → Settings → Domains.
+Import the repo at vercel.com/new (Vite is auto-detected), then add `portfolio.s1mp0l.net` in Project → Settings → Domains.
