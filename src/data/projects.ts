@@ -31,11 +31,10 @@ export const categories: { id: Category | 'all'; label: string }[] = [
   { id: 'web', label: 'Web & Apps' },
   { id: 'systems', label: 'Systems' },
   { id: 'ai', label: 'AI / ML' },
-  { id: 'bots', label: 'Bots & Tools' },
+  { id: 'bots', label: 'Tools' },
 ]
 
 export const projects: Project[] = [
-  // ---- reviewed ----
   {
     id: 'olympus-royale', name: 'Olympus Royale', repos: ['olympus-royale'], category: 'games', status: 'prototype', reviewed: true,
     description: 'Browser 1v1 real-time card battler set in Greek mythology — play against a bot or a live opponent, with profile, gold, unlockable cards and a deck editor.',
@@ -122,13 +121,40 @@ export const projects: Project[] = [
     tags: ['JavaScript', 'HTML', 'CSS'],
     demo: 'https://s1mp0l.github.io/TypeWarrior/pages/index.html',
   },
-  // ---- draft (to be reviewed) ----
-  { id: 'dumbot', name: 'dumbot', repos: ['dumbot-mono'], category: 'ai', description: 'Self-hosted system that runs AI coding sessions in Docker containers, driven from a web admin or Telegram.', tags: ['TypeScript', 'Docker', 'MCP', 'AI agents'] },
-  { id: 'webgl-renderer', name: 'WebGL Renderer', repos: ['webgl-renderer'], category: 'games', description: 'Hand-written rendering engine on raw WebGL.', tags: ['TypeScript', 'WebGL', 'GLSL'] },
-  { id: 's1mp0l-db', name: 's1mp0l-db', repos: ['s1mp0l-db'], category: 'systems', description: 'A database written from scratch in Go to learn storage engines and DB internals.', tags: ['Go', 'Databases'] },
-  { id: 'cube-mind-ai', name: 'Cube Mind AI', repos: ['cube-mind-ai'], category: 'ai', description: 'AI agent that plays Minecraft 1.21.1.', tags: ['Java', 'Minecraft', 'AI agents'] },
-  { id: 'colorlist', name: 'Colorlist', repos: ['colorlist-chrome-extension'], category: 'bots', description: 'Chrome extension that extracts every color used on a page and lets you edit them.', tags: ['JavaScript', 'Chrome extension'] },
-  { id: 'crypto-calculator', name: 'Crypto Calculator', repos: ['crypto-calculator'], category: 'bots', description: 'Encryptors and decryptors for classic ciphers.', tags: ['TypeScript', 'Cryptography'] },
+  {
+    id: 'dumbot', name: 'dumbot', repos: ['dumbot-mono'], category: 'ai', status: 'active', reviewed: true,
+    description: 'Self-hosted system that runs Claude Code and Codex coding sessions in Docker containers, driven from a web admin and a Telegram bot.',
+    tags: ['TypeScript', 'Docker', 'MCP', 'AI agents', 'Telegram'],
+    highlights: 'Sessions can orchestrate other sessions over MCP — this very portfolio and the cleanup of all repos behind it were done that way.',
+  },
+  {
+    id: 'cube-mind-ai', name: 'Cube Mind AI', repos: ['cube-mind-ai'], category: 'ai', status: 'prototype', reviewed: true,
+    description: 'Fabric mod for Minecraft 1.21.1 that turns any entity into an LLM-driven agent, running on a local Ollama model with optional voice.',
+    tags: ['Java', 'Fabric', 'Minecraft', 'Ollama', 'LLM'],
+    highlights: 'Brain/body architecture: the LLM plans, the in-game body executes actions.',
+  },
+  {
+    id: 'webgl-renderer', name: 'WebGL Renderer', repos: ['webgl-renderer'], category: 'games', status: 'prototype', reviewed: true,
+    description: 'WebGL2 renderer in TypeScript with light pre-pass deferred lighting, normal mapping, point and directional lights and an OBJ loader.',
+    tags: ['TypeScript', 'WebGL2', 'GLSL'],
+    highlights: 'Three-pass pipeline written from scratch: z-prepass with normals, light buffer, colour pass.',
+  },
+  {
+    id: 's1mp0l-db', name: 's1mp0l-db', repos: ['s1mp0l-db'], category: 'systems', status: 'prototype', reviewed: true,
+    description: 'Database engine written in Go from scratch to learn DB internals. Page storage and disk manager are done; buffer pool, B+ tree, WAL and SQL are on the roadmap.',
+    tags: ['Go', 'Databases', 'Storage engines'],
+  },
+  {
+    id: 'crypto-calculator', name: 'Crypto Calculator', repos: ['crypto-calculator'], category: 'bots', reviewed: true,
+    description: 'Web app with encoders and decoders for classical ciphers: Caesar, Vigenère, Tarabar, transposition and more.',
+    tags: ['TypeScript', 'React', 'Cryptography'],
+    demo: 'https://s1mp0l.github.io/crypto-calculator/',
+  },
+  {
+    id: 'colorlist', name: 'Colorlist', repos: ['colorlist-chrome-extension'], category: 'bots', reviewed: true,
+    description: 'Chrome MV3 extension that scans a web page and lists all its colors as interactive color pickers.',
+    tags: ['JavaScript', 'Chrome extension'],
+  },
 ]
 
 export const repoUrl = (repo: string) => `${GITHUB}/${repo}`
