@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useOS } from '../context'
 import { getNode, pretty, resolve, HOST, USER, HOME } from '../fs'
-import { projects, GITHUB } from '../../data/projects'
+import { projects, GITHUB, CONTACTS } from '../../data/projects'
 
 type Line = { id: number; node: ReactNode }
 
@@ -14,7 +14,7 @@ const TUX = String.raw`
     /'\_   _/'\
     \___)=(___/`
 
-const COMMANDS = ['help', 'neofetch', 'ls', 'cd', 'cat', 'pwd', 'whoami', 'uname', 'open', 'projects', 'date', 'echo', 'clear', 'history', 'sudo', 'apt', 'exit', 'xdg-open', 'nautilus', 'gnome-text-editor', 'cowsay']
+const COMMANDS = ['help', 'contacts', 'neofetch', 'ls', 'cd', 'cat', 'pwd', 'whoami', 'uname', 'open', 'projects', 'date', 'echo', 'clear', 'history', 'sudo', 'apt', 'exit', 'xdg-open', 'nautilus', 'gnome-text-editor', 'cowsay']
 
 let uid = 0
 
@@ -57,6 +57,7 @@ export function Terminal({ winId }: { winId: number }) {
   ls [path]          list directory        cd <path>     change directory
   cat <file>         print file            pwd           print working dir
   projects           list all projects     open <repo>   open repo on GitHub
+  contacts           how to reach me
   nautilus [path]    open Files            gnome-text-editor <file>
   whoami, uname -a, date, echo, history, clear, exit
 Try also: sudo, apt install, cowsay`}</pre>,
@@ -146,6 +147,8 @@ Try also: sudo, apt install, cowsay`}</pre>,
         const p = resolve(dir, arg)
         return p && getNode(p)?.type === 'file' ? os.open('editor', { path: p }) : print(`gnome-text-editor: ${arg}: no such file`)
       }
+      case 'contacts':
+        return print(<div>{CONTACTS.map((c) => <div key={c.label}><b className="o">{c.label.padEnd(10)}</b><a href={c.url} target="_blank" rel="noreferrer">{c.url}</a></div>)}</div>)
       case 'whoami':
         return print(USER)
       case 'uname':

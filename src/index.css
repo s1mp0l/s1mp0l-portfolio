@@ -135,6 +135,7 @@ svg { display: block; }
 .terminal .o { color: var(--orange); }
 .terminal .dim { color: #bbb; }
 .terminal .bold { font-weight: 700; }
+.terminal b { white-space: pre; }
 .tline { display: flex; white-space: pre; }
 .tline input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font: inherit; caret-color: #fff; min-width: 0; }
 .ls { display: flex; flex-wrap: wrap; column-gap: 24px; }

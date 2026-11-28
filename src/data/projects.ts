@@ -11,6 +11,13 @@ export interface Project {
 
 export const GITHUB = 'https://github.com/s1mp0l'
 
+export const CONTACTS: { label: string; url: string }[] = [
+  { label: 'GitHub', url: GITHUB },
+  { label: 'Telegram', url: 'https://t.me/s1mp0l' },
+  { label: 'LinkedIn', url: 'https://www.linkedin.com/in/s1mp0l/' },
+  { label: 'Codewars', url: 'https://www.codewars.com/users/s1mp0l' },
+]
+
 export const categories: { id: Category | 'all'; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'games', label: 'Games & 3D' },

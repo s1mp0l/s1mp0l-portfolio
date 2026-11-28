@@ -1,4 +1,4 @@
-import { projects, GITHUB } from '../../data/projects'
+import { projects, CONTACTS } from '../../data/projects'
 
 const rows: [string, string][] = [
   ['Device Name', 's1mp0l-os'],
@@ -22,7 +22,7 @@ export function About() {
       </div>
       <div className="about-list">
         {rows.map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}
-        <div><span>GitHub</span><b><a href={GITHUB} target="_blank" rel="noreferrer">{GITHUB.replace('https://', '')}</a></b></div>
+        {CONTACTS.map((c) => <div key={c.label}><span>{c.label}</span><b><a href={c.url} target="_blank" rel="noreferrer">{c.url.replace(/^https:\/\/(www\.)?/, '')}</a></b></div>)}
       </div>
     </div>
   )

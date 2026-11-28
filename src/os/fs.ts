@@ -1,4 +1,4 @@
-import { categories, projects, GITHUB } from '../data/projects'
+import { categories, projects, GITHUB, CONTACTS } from '../data/projects'
 
 export type FsNode =
   | { type: 'dir'; children: Record<string, FsNode> }
@@ -24,7 +24,7 @@ TypeScript · React · Vue · Node.js · Go · C · Java · C# · Python
 WebGL · Three.js · Unity · WebRTC · Docker · AI agents / MCP
 `
 
-const contacts = `GitHub   ${GITHUB}
+const contacts = CONTACTS.map((c) => `${c.label.padEnd(9)}${c.url}`).join('\n') + `
 `
 
 function projectDirs() {
