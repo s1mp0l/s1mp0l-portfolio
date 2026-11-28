@@ -100,15 +100,33 @@ export const projects: Project[] = [
     tags: ['TypeScript', 'Next.js', 'Medusa', 'Tailwind CSS', 'PostgreSQL'],
     demo: 'https://glorysalesclub-storefront.vercel.app',
   },
+  {
+    id: 'schools-by', name: 'Schools.by', repos: ['schools-by', 'schools-by-backend'], category: 'web', status: 'prototype', reviewed: true,
+    description: 'School e-diary mobile app for students, parents and teachers: diary, marks and progress, backed by a REST API.',
+    tags: ['React Native', 'Expo', 'Java', 'Spring Boot', 'MySQL'],
+  },
+  {
+    id: 'bsu-library', name: 'BSU Library', repos: ['bsu-library-client', 'bsu-library-server'], category: 'web', status: 'prototype', reviewed: true,
+    description: 'Electronic library for a university: catalogue, search, book pages and reviews, with JWT auth and an admin API.',
+    tags: ['TypeScript', 'React', 'Express', 'PostgreSQL', 'JWT'],
+  },
+  {
+    id: 'funsclub-analysis', name: 'Funsclub Analysis', repos: ['funsclub-analysis'], category: 'web', status: 'prototype', reviewed: true,
+    description: 'Football analytics tool that turns bookmaker odds into expected goals and a Poisson score matrix.',
+    tags: ['TypeScript', 'React', 'Statistics'],
+    highlights: 'Reverse-engineers match expectations from odds using a Poisson goal model.',
+  },
+  {
+    id: 'typewarrior', name: 'TypeWarrior', repos: ['TypeWarrior'], category: 'web', reviewed: true,
+    description: 'Touch-typing trainer with courses, a WPM/accuracy typing test and PvP screens.',
+    tags: ['JavaScript', 'HTML', 'CSS'],
+    demo: 'https://s1mp0l.github.io/TypeWarrior/pages/index.html',
+  },
   // ---- draft (to be reviewed) ----
   { id: 'dumbot', name: 'dumbot', repos: ['dumbot-mono'], category: 'ai', description: 'Self-hosted system that runs AI coding sessions in Docker containers, driven from a web admin or Telegram.', tags: ['TypeScript', 'Docker', 'MCP', 'AI agents'] },
   { id: 'webgl-renderer', name: 'WebGL Renderer', repos: ['webgl-renderer'], category: 'games', description: 'Hand-written rendering engine on raw WebGL.', tags: ['TypeScript', 'WebGL', 'GLSL'] },
   { id: 's1mp0l-db', name: 's1mp0l-db', repos: ['s1mp0l-db'], category: 'systems', description: 'A database written from scratch in Go to learn storage engines and DB internals.', tags: ['Go', 'Databases'] },
   { id: 'cube-mind-ai', name: 'Cube Mind AI', repos: ['cube-mind-ai'], category: 'ai', description: 'AI agent that plays Minecraft 1.21.1.', tags: ['Java', 'Minecraft', 'AI agents'] },
-  { id: 'funsclub-analysis', name: 'Funsclub Analysis', repos: ['funsclub-analysis'], category: 'web', description: 'Service that collects football statistics and analyses matches.', tags: ['TypeScript', 'Data'] },
-  { id: 'schools-by', name: 'Schools.by', repos: ['schools-by', 'schools-by-backend'], category: 'web', description: 'Mobile app for schools with a Java backend.', tags: ['TypeScript', 'Mobile', 'Java'] },
-  { id: 'bsu-library', name: 'BSU Library', repos: ['bsu-library-client', 'bsu-library-server'], category: 'web', description: 'University library app: client and server.', tags: ['TypeScript', 'Node.js'] },
-  { id: 'typewarrior', name: 'TypeWarrior', repos: ['TypeWarrior'], category: 'games', description: 'Typing game.', tags: ['HTML', 'JavaScript'] },
   { id: 'colorlist', name: 'Colorlist', repos: ['colorlist-chrome-extension'], category: 'bots', description: 'Chrome extension that extracts every color used on a page and lets you edit them.', tags: ['JavaScript', 'Chrome extension'] },
   { id: 'crypto-calculator', name: 'Crypto Calculator', repos: ['crypto-calculator'], category: 'bots', description: 'Encryptors and decryptors for classic ciphers.', tags: ['TypeScript', 'Cryptography'] },
 ]
