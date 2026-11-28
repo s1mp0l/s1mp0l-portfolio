@@ -18,4 +18,4 @@ npm run dev
 npm run build
 ```
 
-Deployment (Hetzner + Cloudflare Tunnel, or Vercel): see [DEPLOY.md](DEPLOY.md).
+Deployed on Vercel at portfolio.s1mp0l.net — see [DEPLOY.md](DEPLOY.md).
